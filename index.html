@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aula Sin Límites | U.E.P. “Nuestra Señora de la Consolación”</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Fuente Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="tailwind-config.js"></script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- =====================================================================
+       NOTIFICACIÓN FLOTANTE (TOAST) - REEMPLAZO AMIGABLE DE ALERT()
+  ===================================================================== -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- =====================================================================
+       CABECERA INSTITUCIONAL Y BARRA DE NAVEGACIÓN PRINCIPAL
+  ===================================================================== -->
+  <header class="bg-white shadow-sm sticky top-0 z-40">
+    <!-- Franja Superior: Identidad Visual -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      <div class="flex items-center gap-3.5 cursor-pointer" onclick="navigateTo('inicio')">
+        <button id="auth-trigger" type="button" class="auth-trigger inline-flex items-center justify-center w-10 h-10 rounded-xl border border-slate-200 bg-white p-0 text-navy-dark shadow-sm transition hover:bg-slate-50" onclick="toggleAuthMenu(event)" aria-label="Iniciar sesión" title="Iniciar sesión">
+          <svg class="auth-trigger-icon w-5 h-5 flex-shrink-0" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 21a8 8 0 00-16 0m8-10a4 4 0 100-8 4 4 0 000 8z"/>
+          </svg>
+          <span id="auth-trigger-label" aria-hidden="true"></span>
+        </button>
+        <!-- Logotipo SVG personalizado: Libro abierto + pantalla móvil + flecha ascendente hacia estrella -->
+        <div class="w-14 h-14 sm:w-16 sm:h-16 flex-shrink-0 bg-slate-50 rounded-2xl p-1.5 border border-slate-200/80 shadow-inner flex items-center justify-center">
+          <svg viewBox="0 0 100 100" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Logotipo Aula Sin Límites">
+            <defs>
+              <linearGradient id="bookGrad" x1="10" y1="30" x2="90" y2="85" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#0f3557" />
+                <stop offset="100%" stop-color="#1d8299" />
+              </linearGradient>
+              <linearGradient id="screenGrad" x1="50" y1="25" x2="80" y2="75" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#29a3bd" />
+                <stop offset="100%" stop-color="#1b5280" />
+              </linearGradient>
+            </defs>
+            <!-- Estrella superior -->
+            <path d="M78 8L80.6 14.3L87.4 14.9L82.2 19.3L83.8 26L78 22.4L72.2 26L73.8 19.3L68.6 14.9L75.4 14.3L78 8Z" fill="#1d8299"/>
+            <!-- Páginas exteriores del libro -->
+            <path d="M12 36C24 33 38 37 50 45C62 37 76 33 88 36V79C76 75 62 79 50 87C38 79 24 75 12 79V36Z" stroke="url(#bookGrad)" stroke-width="4.5" stroke-linejoin="round" fill="#ffffff"/>
+            <!-- Página izquierda interior -->
+            <path d="M18 30C29 28 40 32 50 40V80C40 72 29 69 18 71V30Z" fill="#1b5280"/>
+            <!-- Página derecha como dispositivo móvil / pantalla -->
+            <rect x="53" y="27" width="24" height="45" rx="4" fill="url(#screenGrad)" stroke="#0f3557" stroke-width="2.5"/>
+            <circle cx="65" cy="67" r="1.8" fill="#ffffff"/>
+            <line x1="61" y1="31" x2="69" y2="31" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round"/>
+            <!-- Flecha ascendente dinámica -->
+            <path d="M23 62C40 62 56 52 69 32" stroke="#ffffff" stroke-width="5.5" stroke-linecap="round"/>
+            <path d="M23 62C41 61 57 50 71 29L63 28L75 22L76 35L71 29" fill="#0f3557" stroke="#0f3557" stroke-width="2" stroke-linejoin="round"/>
+          </svg>
+        </div>
+
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-navy-dark leading-none">
+              Aula <span class="text-navy-turq">sin límites</span>
+            </h1>
+            <span class="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-100 text-navy-inst">
+              Media Técnica
+            </span>
+          </div>
+          <p class="text-xs sm:text-sm font-semibold text-slate-700 mt-1">
+            Unidad Educativa Privada “Nuestra Señora de la Consolación”
+          </p>
+          <p class="text-[11px] text-navy-turq font-medium hidden sm:block">
+            Tu puente al conocimiento sin barreras • Maracay, Edo. Aragua
+          </p>
+        </div>
+      </div>
+
+      <!-- Indicador rápido de estudiante / estado del repositorio -->
+      <div class="flex items-center justify-between md:justify-end gap-3 pt-2 md:pt-0 border-t md:border-t-0 border-slate-100">
+        <div class="flex items-center gap-2 text-xs text-slate-600 bg-slate-100 px-3 py-1.5 rounded-xl">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span>Repositorio 24/7 Activo • <strong class="text-navy-dark">Año Escolar 2026</strong></span>
+        </div>
+        <button id="theme-toggle" type="button" onclick="toggleTheme()" class="theme-toggle inline-flex items-center justify-center w-9 h-9 rounded-xl border border-slate-200 bg-white text-navy-dark shadow-sm transition hover:bg-slate-50" aria-label="Cambiar a modo oscuro" title="Cambiar a modo oscuro" aria-pressed="false">
+          <svg class="theme-icon theme-icon-moon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.5 15.2A8.5 8.5 0 018.8 3.5 8.5 8.5 0 1020.5 15.2z"/>
+          </svg>
+          <svg class="theme-icon theme-icon-sun" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <circle cx="12" cy="12" r="4" stroke-width="2"/>
+            <path stroke-linecap="round" stroke-width="2" d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3l1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3l1.42-1.42"/>
+          </svg>
+        </button>
+        <button onclick="navigateTo('guias')" class="md:hidden text-xs font-semibold bg-accent-orange text-white px-3 py-1.5 rounded-xl shadow-sm">
+          Ver Guías
+        </button>
+      </div>
+    </div>
+
+    <!-- Barra de Navegación Azul Institucional + Buscador Global -->
+    <nav class="bg-navy-inst text-white shadow-md">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col lg:flex-row lg:items-center lg:justify-between">
+        <!-- Pestañas de navegación -->
+        <div id="main-nav-tabs" class="flex items-center overflow-x-auto nav-scroll whitespace-nowrap py-1 lg:py-0 gap-1">
+          <button data-tab="inicio" onclick="navigateTo('inicio')" class="nav-btn px-3.5 py-3 text-xs sm:text-sm font-bold tracking-wide transition-colors rounded-lg lg:rounded-none bg-accent-orange text-white">
+            INICIO
+          </button>
+          <button data-tab="guias" onclick="navigateTo('guias')" class="nav-btn px-3.5 py-3 text-xs sm:text-sm font-semibold tracking-wide transition-colors rounded-lg lg:rounded-none hover:bg-navy-dark/60 text-white/95">
+            GUÍAS
+          </button>
+          <button data-tab="planes" onclick="navigateTo('planes')" class="nav-btn px-3.5 py-3 text-xs sm:text-sm font-semibold tracking-wide transition-colors rounded-lg lg:rounded-none hover:bg-navy-dark/60 text-white/95">
+            PLANES DE EVALUACIÓN
+          </button>
+          <button data-tab="libros" onclick="navigateTo('libros')" class="nav-btn px-3.5 py-3 text-xs sm:text-sm font-semibold tracking-wide transition-colors rounded-lg lg:rounded-none hover:bg-navy-dark/60 text-white/95">
+            LIBROS
+          </button>
+          <button data-tab="material" onclick="navigateTo('material')" class="nav-btn px-3.5 py-3 text-xs sm:text-sm font-semibold tracking-wide transition-colors rounded-lg lg:rounded-none hover:bg-navy-dark/60 text-white/95">
+            MATERIAL DE ESTUDIO
+          </button>
+          <button data-tab="foros" onclick="navigateTo('foros')" class="nav-btn px-3.5 py-3 text-xs sm:text-sm font-semibold tracking-wide transition-colors rounded-lg lg:rounded-none hover:bg-navy-dark/60 text-white/95">
+            FOROS
+          </button>
+          <button data-tab="anuncios" onclick="navigateTo('anuncios')" class="nav-btn px-3.5 py-3 text-xs sm:text-sm font-semibold tracking-wide transition-colors rounded-lg lg:rounded-none hover:bg-navy-dark/60 text-white/95">
+            ANUNCIOS
+          </button>
+        </div>
+
+        <!-- Buscador Global en Tiempo Real -->
+        <div class="py-2 lg:py-1.5 w-full lg:w-72 relative">
+          <div class="relative flex items-center">
+            <input
+              id="global-search"
+              type="text"
+              placeholder="Buscar guía, materia o término..."
+              oninput="handleGlobalSearch(this.value)"
+              class="w-full bg-white text-slate-800 placeholder-slate-400 text-xs sm:text-sm rounded-xl pl-3.5 pr-9 py-1.5 focus:outline-none focus:ring-2 focus:ring-accent-orange shadow-inner"
+            />
+            <button id="clear-search-btn" onclick="clearGlobalSearch()" class="hidden absolute right-7 text-slate-400 hover:text-slate-600 text-xs font-bold px-1" title="Limpiar búsqueda">
+              ✕
+            </button>
+            <svg class="w-4 h-4 text-slate-500 absolute right-3 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <div id="auth-menu" class="auth-menu hidden bg-white rounded-2xl shadow-2xl border border-slate-200 p-5" role="dialog" aria-modal="false" aria-labelledby="auth-menu-title">
+    <div class="flex items-center justify-between gap-3 mb-4">
+      <h2 id="auth-menu-title" class="text-lg font-extrabold text-navy-dark">Iniciar sesión</h2>
+      <button type="button" onclick="closeAuthMenu()" class="text-slate-500 hover:text-slate-800 text-xl leading-none px-2" aria-label="Cerrar menú">×</button>
+    </div>
+
+    <section id="auth-role-view">
+      <p class="text-sm text-slate-600 mb-4">¿Eres profesor o estudiante?</p>
+      <div class="grid grid-cols-2 gap-3">
+        <button type="button" onclick="selectAuthRole('student')" class="rounded-xl bg-navy-inst hover:bg-navy-dark text-white font-bold text-sm px-4 py-3 transition">
+          Estudiante
+        </button>
+        <button type="button" onclick="selectAuthRole('teacher')" class="rounded-xl bg-navy-inst hover:bg-navy-dark text-white font-bold text-sm px-4 py-3 transition">
+          Profesor
+        </button>
+      </div>
+    </section>
+
+    <form id="student-login-form" class="hidden space-y-3" onsubmit="handleLogin(event, 'student')">
+      <button type="button" onclick="showAuthRoles()" class="text-xs font-semibold text-navy-inst hover:underline">← Elegir otro perfil</button>
+      <p class="text-sm text-slate-600">Ingresa tu nombre y contraseña de estudiante.</p>
+      <label class="block text-xs font-bold text-slate-700" for="student-name">Nombre</label>
+      <input id="student-name" type="text" required autocomplete="username" class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-navy-turq" />
+      <label class="block text-xs font-bold text-slate-700" for="student-password">Contraseña</label>
+      <input id="student-password" type="password" required autocomplete="current-password" class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-navy-turq" />
+      <p id="student-login-error" class="hidden text-xs font-semibold text-red-600" role="alert"></p>
+      <button type="submit" class="w-full rounded-xl bg-accent-orange hover:bg-accent-orangeHover text-white font-bold text-sm px-4 py-2.5 transition">Iniciar sesión</button>
+    </form>
+
+    <form id="teacher-login-form" class="hidden space-y-3" onsubmit="handleLogin(event, 'teacher')">
+      <button type="button" onclick="showAuthRoles()" class="text-xs font-semibold text-navy-inst hover:underline">← Elegir otro perfil</button>
+      <p class="text-sm text-slate-600">Ingresa tus datos de acceso como profesor.</p>
+      <label class="block text-xs font-bold text-slate-700" for="teacher-name">Nombre</label>
+      <input id="teacher-name" type="text" required autocomplete="username" class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-navy-turq" />
+      <label class="block text-xs font-bold text-slate-700" for="teacher-password">Contraseña</label>
+      <input id="teacher-password" type="password" required autocomplete="current-password" class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-navy-turq" />
+      <p id="teacher-login-error" class="hidden text-xs font-semibold text-red-600" role="alert"></p>
+      <button type="submit" class="w-full rounded-xl bg-accent-orange hover:bg-accent-orangeHover text-white font-bold text-sm px-4 py-2.5 transition">Iniciar sesión</button>
+    </form>
+
+    <section id="auth-profile" class="hidden space-y-3">
+      <p id="auth-profile-role" class="text-xs font-bold uppercase tracking-wide text-navy-turq"></p>
+      <p id="auth-profile-name" class="text-lg font-extrabold text-navy-dark"></p>
+      <div class="rounded-xl bg-slate-100 p-3">
+        <p class="text-xs font-semibold text-slate-600">Contraseña</p>
+        <p id="auth-profile-password" class="text-sm font-bold tracking-widest text-slate-800" aria-label="Contraseña censurada">••••••••</p>
+      </div>
+      <button type="button" onclick="logout()" class="w-full rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm px-4 py-2.5 transition">Salir de la sesión</button>
+    </section>
+  </div>
+
+  <button id="teacher-cat" class="teacher-cat hidden" type="button" aria-label="Gato movible. Arrástralo por la pantalla.">
+    🐈
+  </button>
+
+  <!-- =====================================================================
+       PANEL DE RESULTADOS DE BÚSQUEDA GLOBAL (SE MUESTRA AL ESCRIBIR)
+  ===================================================================== -->
+  <section id="search-results-banner" class="hidden max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-6 fade-in">
+    <div class="bg-white rounded-2xl shadow-md border border-sky-200 p-5">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-navy-dark">
+            Resultados de búsqueda para: <span id="search-query-label" class="text-accent-orange"></span>
+          </h2>
+          <p id="search-count-label" class="text-xs text-slate-500"></p>
+        </div>
+        <button onclick="clearGlobalSearch()" class="text-xs font-semibold text-navy-inst hover:text-navy-dark bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-xl transition">
+          Cerrar resultados
+        </button>
+      </div>
+      <div id="search-results-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       CONTENEDOR PRINCIPAL DE VISTAS DINÁMICAS
+  ===================================================================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- *******************************************************************
+         VISTA 1: INICIO (PANTALLA PRINCIPAL)
+    ******************************************************************* -->
+    <div id="view-inicio" class="view-section fade-in">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- COLUMNA PRINCIPAL IZQUIERDA (8 columnas en desktop) -->
+        <div class="lg:col-span-8 flex flex-col gap-6">
+          
+          <!-- Banner Hero con Carrusel Interactivo -->
+          <div class="hero-panel bg-gradient-to-br from-[#e2eef8] via-[#edf5fc] to-[#d5e8f7] rounded-2xl p-6 sm:p-8 shadow-sm border border-sky-200/80 relative overflow-hidden">
+            <div id="hero-slides-container">
+              <!-- Diapositiva 1 -->
+              <div class="hero-slide grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+                <div class="md:col-span-7 space-y-3.5">
+                  <span class="inline-block px-3 py-1 rounded-full bg-white/80 text-navy-inst text-xs font-bold shadow-xs">
+                    Entorno Virtual de Aprendizaje • Media Técnica
+                  </span>
+                  <h2 class="text-2xl sm:text-3xl font-extrabold text-navy-dark leading-tight">
+                    ¡Bienvenido a tu espacio de aprendizaje digital!
+                  </h2>
+                  <p class="text-sm sm:text-base text-slate-700 leading-relaxed">
+                    Optimiza tu ruta académica con nosotros. Consulta guías didácticas, planes de evaluación y manuales técnicos sin depender de impresiones ni mensajes dispersos.
+                  </p>
+                  <div class="flex flex-wrap gap-2.5 pt-1">
+                    <button onclick="navigateTo('guias', 'Telemática')" class="bg-accent-orange hover:bg-accent-orangeHover text-white font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-sm transition transform active:scale-95">
+                      Guías de Telemática
+                    </button>
+                    <button onclick="navigateTo('guias', 'Asistente de Laboratorio Clínico')" class="bg-navy-inst hover:bg-navy-dark text-white font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-sm transition transform active:scale-95">
+                      Guías de Laboratorio Clínico
+                    </button>
+                  </div>
+                </div>
+                <!-- Ilustración Vectorial Educativa -->
+                <div class="md:col-span-5 flex justify-center">
+                  <svg viewBox="0 0 280 210" class="w-full max-w-[250px] h-auto drop-shadow-sm" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="145" cy="105" r="88" fill="#ffffff" fill-opacity="0.75"/>
+                    <!-- Ventana de código / aula -->
+                    <rect x="65" y="32" width="150" height="95" rx="12" fill="#1b5280"/>
+                    <rect x="73" y="46" width="134" height="73" rx="6" fill="#f8fafc"/>
+                    <circle cx="78" cy="39" r="2.5" fill="#e07a35"/>
+                    <circle cx="86" cy="39" r="2.5" fill="#fbbf24"/>
+                    <circle cx="94" cy="39" r="2.5" fill="#34d399"/>
+                    <!-- Elementos dentro de la pantalla -->
+                    <rect x="83" y="56" width="52" height="8" rx="4" fill="#1d8299"/>
+                    <rect x="83" y="70" width="75" height="6" rx="3" fill="#cbd5e1"/>
+                    <rect x="83" y="81" width="62" height="6" rx="3" fill="#cbd5e1"/>
+                    <rect x="83" y="96" width="44" height="14" rx="5" fill="#e07a35"/>
+                    <!-- Gráfico de progreso en pantalla -->
+                    <rect x="150" y="56" width="46" height="54" rx="6" fill="#e0f2fe"/>
+                    <path d="M158 96L168 84L176 89L188 70" stroke="#0f3557" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                    <!-- Estudiantes estilizados -->
+                    <circle cx="92" cy="144" r="14" fill="#0f3557"/>
+                    <path d="M68 186C68 171 78 162 92 162C106 162 116 171 116 186H68Z" fill="#1d8299"/>
+                    <circle cx="145" cy="140" r="15" fill="#e07a35"/>
+                    <path d="M118 186C118 170 130 160 145 160C160 160 172 170 172 186H118Z" fill="#0f3557"/>
+                    <circle cx="196" cy="145" r="13" fill="#1b5280"/>
+                    <path d="M174 186C174 172 183 163 196 163C209 163 218 172 218 186H174Z" fill="#38bdf8"/>
+                    <!-- Escritorio base -->
+                    <rect x="45" y="184" width="190" height="8" rx="4" fill="#94a3b8"/>
+                  </svg>
+                </div>
+              </div>
+
+              <!-- Diapositiva 2 -->
+              <div class="hero-slide hidden grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+                <div class="md:col-span-7 space-y-3.5">
+                  <span class="inline-block px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">
+                    Cero Copias • Sustentabilidad y Ahorro Familiar
+                  </span>
+                  <h2 class="text-2xl sm:text-3xl font-extrabold text-navy-dark leading-tight">
+                    Biblioteca Digital y Planes de Evaluación al día
+                  </h2>
+                  <p class="text-sm sm:text-base text-slate-700 leading-relaxed">
+                    Accede a manuales de redes, diagramas de cableado estructurado, protocolos de bioseguridad y fechas de evaluación desde cualquier dispositivo.
+                  </p>
+                  <div class="flex flex-wrap gap-2.5 pt-1">
+                    <button onclick="navigateTo('planes')" class="bg-accent-orange hover:bg-accent-orangeHover text-white font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-sm transition">
+                      Consultar Planes de Evaluación
+                    </button>
+                    <button onclick="navigateTo('libros')" class="bg-navy-turq hover:bg-navy-inst text-white font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-sm transition">
+                      Abrir Biblioteca Digital
+                    </button>
+                  </div>
+                </div>
+                <div class="md:col-span-5 flex justify-center">
+                  <div class="bg-white/90 p-5 rounded-2xl border border-sky-200 shadow-sm w-full max-w-[250px] space-y-3">
+                    <div class="flex items-center gap-3">
+                      <div class="w-10 h-10 rounded-xl bg-sky-100 text-navy-inst flex items-center justify-center font-bold">100%</div>
+                      <div class="text-xs">
+                        <p class="font-bold text-navy-dark">Acceso Centralizado</p>
+                        <p class="text-slate-500">Disponible 24/7 en el plantel y hogar</p>
+                      </div>
+                    </div>
+                    <div class="flex items-center gap-3">
+                      <div class="w-10 h-10 rounded-xl bg-orange-100 text-accent-orange flex items-center justify-center font-bold">$0</div>
+                      <div class="text-xs">
+                        <p class="font-bold text-navy-dark">Ahorro en Impresiones</p>
+                        <p class="text-slate-500">Guías listas para leer en pantalla</p>
+                      </div>
+                    </div>
+                    <div class="flex items-center gap-3">
+                      <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold">2</div>
+                      <div class="text-xs">
+                        <p class="font-bold text-navy-dark">Especialidades Técnicas</p>
+                        <p class="text-slate-500">Telemática y Laboratorio Clínico</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Diapositiva 3 -->
+              <div class="hero-slide hidden grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+                <div class="md:col-span-7 space-y-3.5">
+                  <span class="inline-block px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-bold">
+                    Aprendizaje Colaborativo • Participación Protagónica
+                  </span>
+                  <h2 class="text-2xl sm:text-3xl font-extrabold text-navy-dark leading-tight">
+                    Glosario Técnico y Foros de Apoyo Estudiantil
+                  </h2>
+                  <p class="text-sm sm:text-base text-slate-700 leading-relaxed">
+                    Resuelve dudas sobre protocolos sincrónicos, bases de datos o análisis de muestras junto a tus docentes y compañeros de 4.º y 5.º año.
+                  </p>
+                  <div class="flex flex-wrap gap-2.5 pt-1">
+                    <button onclick="navigateTo('material', 'glosario')" class="bg-accent-orange hover:bg-accent-orangeHover text-white font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-sm transition">
+                      Explorar Glosario Técnico
+                    </button>
+                    <button onclick="navigateTo('foros')" class="bg-navy-inst hover:bg-navy-dark text-white font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-sm transition">
+                      Ir a los Foros
+                    </button>
+                  </div>
+                </div>
+                <div class="md:col-span-5 flex justify-center">
+                  <div class="bg-navy-dark text-white p-5 rounded-2xl shadow-md w-full max-w-[250px] space-y-2.5">
+                    <p class="text-xs uppercase tracking-wider text-sky-300 font-bold">Término Destacado</p>
+                    <p class="text-base font-bold">Interoperabilidad</p>
+                    <p class="text-xs text-slate-200 leading-relaxed">
+                      Capacidad de distintos sistemas y plataformas para intercambiar información de manera coordinada y transparente.
+                    </p>
+                    <button onclick="navigateTo('material', 'glosario')" class="text-xs font-semibold text-accent-orange hover:underline pt-1 inline-block">
+                      Ver los 20 términos del proyecto →
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Indicadores de carrusel (Puntos inferiores como en la maqueta) -->
+            <div class="flex items-center justify-center gap-2 mt-5">
+              <button onclick="setHeroSlide(0)" class="hero-dot w-3 h-3 rounded-full bg-accent-orange transition-all" aria-label="Diapositiva 1"></button>
+              <button onclick="setHeroSlide(1)" class="hero-dot w-2.5 h-2.5 rounded-full bg-slate-400/60 hover:bg-slate-500 transition-all" aria-label="Diapositiva 2"></button>
+              <button onclick="setHeroSlide(2)" class="hero-dot w-2.5 h-2.5 rounded-full bg-slate-400/60 hover:bg-slate-500 transition-all" aria-label="Diapositiva 3"></button>
+            </div>
+          </div>
+
+          <!-- Encabezado Sección MIS MATERIAS + Filtro por Especialidad -->
+          <div>
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+              <div>
+                <h3 class="text-lg sm:text-xl font-extrabold text-navy-dark tracking-tight uppercase">
+                  Mis Materias
+                </h3>
+                <p class="text-xs text-slate-500">
+                  Selecciona una asignatura para abrir sus guías didácticas o actualiza tu progreso de lectura
+                </p>
+              </div>
+              <!-- Filtro rápido por especialidad -->
+              <div class="flex flex-wrap gap-1.5" id="home-specialty-filters">
+                <button onclick="filterHomeSubjects('Todas')" data-spec="Todas" class="spec-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-navy-dark text-white shadow-xs transition">
+                  Todas
+                </button>
+                <button onclick="filterHomeSubjects('Telemática')" data-spec="Telemática" class="spec-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 transition">
+                  Telemática
+                </button>
+                <button onclick="filterHomeSubjects('Asistente de Laboratorio Clínico')" data-spec="Asistente de Laboratorio Clínico" class="spec-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 transition">
+                  Laboratorio Clínico
+                </button>
+                <button onclick="filterHomeSubjects('Media General')" data-spec="Media General" class="spec-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 transition">
+                  Media General
+                </button>
+              </div>
+            </div>
+
+            <!-- Grid de Tarjetas de Materias (Inspirado directamente en la maqueta) -->
+            <div id="subjects-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+              <!-- Se renderiza dinámicamente con JS -->
+            </div>
+          </div>
+
+          <!-- Bloque inferior en Inicio: Guías Recientes Recomendadas -->
+          <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h3 class="text-base sm:text-lg font-extrabold text-navy-dark">Guías de Estudio Recientes</h3>
+                <p class="text-xs text-slate-500">Material actualizado por los docentes de Media Técnica</p>
+              </div>
+              <button onclick="navigateTo('guias')" class="text-xs font-bold text-navy-turq hover:text-navy-dark transition">
+                Ver todas las guías →
+              </button>
+            </div>
+            <div id="home-recent-guides" class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+              <!-- Renderizado dinámico -->
+            </div>
+          </div>
+        </div>
+
+        <!-- COLUMNA LATERAL DERECHA (4 columnas en desktop: Accesos Rápidos + Últimos Avisos) -->
+        <aside class="lg:col-span-4 flex flex-col gap-6">
+          
+          <!-- Tarjeta ACCESOS RÁPIDOS -->
+          <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80">
+            <h3 class="text-base font-extrabold text-navy-dark uppercase tracking-wide border-b border-slate-100 pb-3 mb-3.5">
+              Accesos Rápidos
+            </h3>
+            <div class="flex flex-col gap-2.5">
+              <button onclick="navigateTo('guias')" class="w-full flex items-center gap-3.5 p-3 rounded-xl bg-slate-50 hover:bg-sky-50 border border-slate-200/70 hover:border-sky-300 transition text-left group">
+                <span class="w-10 h-10 rounded-xl bg-sky-100 text-navy-inst flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                  </svg>
+                </span>
+                <div>
+                  <p class="text-sm font-bold text-navy-dark group-hover:text-navy-inst">Guías Didácticas</p>
+                  <p class="text-xs text-slate-500">Temarios y prácticas por materia</p>
+                </div>
+              </button>
+
+              <button onclick="navigateTo('planes')" class="w-full flex items-center gap-3.5 p-3 rounded-xl bg-slate-50 hover:bg-orange-50 border border-slate-200/70 hover:border-orange-300 transition text-left group">
+                <span class="w-10 h-10 rounded-xl bg-orange-100 text-accent-orange flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                  </svg>
+                </span>
+                <div>
+                  <p class="text-sm font-bold text-navy-dark group-hover:text-accent-orange">Planes de Evaluación</p>
+                  <p class="text-xs text-slate-500">Fechas, estrategias y porcentajes</p>
+                </div>
+              </button>
+
+              <button onclick="navigateTo('libros')" class="w-full flex items-center gap-3.5 p-3 rounded-xl bg-slate-50 hover:bg-teal-50 border border-slate-200/70 hover:border-teal-300 transition text-left group">
+                <span class="w-10 h-10 rounded-xl bg-teal-100 text-navy-turq flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+                  </svg>
+                </span>
+                <div>
+                  <p class="text-sm font-bold text-navy-dark group-hover:text-navy-turq">Catálogo de Libros</p>
+                  <p class="text-xs text-slate-500">Biblioteca digital institucional</p>
+                </div>
+              </button>
+
+              <button onclick="navigateTo('material', 'glosario')" class="w-full flex items-center gap-3.5 p-3 rounded-xl bg-slate-50 hover:bg-indigo-50 border border-slate-200/70 hover:border-indigo-300 transition text-left group">
+                <span class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                  </svg>
+                </span>
+                <div>
+                  <p class="text-sm font-bold text-navy-dark group-hover:text-indigo-700">Glosario y Tutoriales</p>
+                  <p class="text-xs text-slate-500">Conceptos clave y esquemas técnicos</p>
+                </div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Tarjeta ÚLTIMOS AVISOS U.E.P. CONSOLACIÓN -->
+          <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-3.5">
+              <h3 class="text-base font-extrabold text-navy-dark uppercase tracking-wide leading-snug">
+                Últimos Avisos<br/><span class="text-xs font-bold text-navy-turq">U.E.P. Consolación</span>
+              </h3>
+              <span class="w-2.5 h-2.5 rounded-full bg-accent-orange"></span>
+            </div>
+
+            <div class="space-y-3.5">
+              <div class="p-3 rounded-xl bg-slate-50 border-l-4 border-accent-orange">
+                <span class="text-[11px] font-bold text-accent-orange uppercase">Proyecto Socio Productivo</span>
+                <p class="text-sm font-bold text-slate-800 mt-0.5">Entrega de Fase II y Prototipo Web</p>
+                <p class="text-xs text-slate-600 mt-1">Estudiantes de 5.º Año de Telemática. Revisión en Laboratorio de Computación.</p>
+              </div>
+
+              <div class="p-3 rounded-xl bg-slate-50 border-l-4 border-navy-inst">
+                <span class="text-[11px] font-bold text-navy-inst uppercase">Evaluaciones • Lapso I</span>
+                <p class="text-sm font-bold text-slate-800 mt-0.5">Publicación de Planes de Evaluación</p>
+                <p class="text-xs text-slate-600 mt-1">Ya se encuentran disponibles los cronogramas para Telemática y Laboratorio Clínico.</p>
+              </div>
+
+              <div class="p-3 rounded-xl bg-slate-50 border-l-4 border-navy-turq">
+                <span class="text-[11px] font-bold text-navy-turq uppercase">Prácticas Técnicas</span>
+                <p class="text-sm font-bold text-slate-800 mt-0.5">Jornada de Laboratorio Clínico y Redes</p>
+                <p class="text-xs text-slate-600 mt-1">Uso obligatorio de bata de laboratorio y guía digital descargada previamente.</p>
+              </div>
+            </div>
+
+            <button onclick="navigateTo('anuncios')" class="mt-4 w-full py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy-dark font-bold text-xs transition">
+              Ver todos los comunicados →
+            </button>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <!-- *******************************************************************
+         VISTA 2: GUÍAS (GUÍA DE ESTUDIO CENTRALIZADA)
+    ******************************************************************* -->
+    <div id="view-guias" class="view-section hidden fade-in">
+      <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200/80 mb-6">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-navy-turq">Repositorio Centralizado</span>
+            <h2 class="text-2xl font-extrabold text-navy-dark">Guías Didácticas de Estudio</h2>
+            <p class="text-sm text-slate-600 mt-1">
+              Consulta, lee en línea o descarga tus guías por especialidad y año sin costos de impresión.
+            </p>
+          </div>
+
+          <!-- Filtros de especialidad y nivel -->
+          <div class="flex flex-wrap gap-2">
+            <select id="guides-specialty-filter" onchange="renderGuidesView()" class="bg-slate-50 border border-slate-200 text-slate-800 text-xs sm:text-sm font-semibold rounded-xl px-3.5 py-2 focus:outline-none focus:ring-2 focus:ring-navy-turq">
+              <option value="Todas">Todas las especialidades</option>
+              <option value="Telemática">Telemática</option>
+              <option value="Asistente de Laboratorio Clínico">Asistente de Laboratorio Clínico</option>
+              <option value="Media General">Media General</option>
+            </select>
+
+            <select id="guides-level-filter" onchange="renderGuidesView()" class="bg-slate-50 border border-slate-200 text-slate-800 text-xs sm:text-sm font-semibold rounded-xl px-3.5 py-2 focus:outline-none focus:ring-2 focus:ring-navy-turq">
+              <option value="Todos">Todos los años</option>
+              <option value="4.º Año">4.º Año Media Técnica</option>
+              <option value="5.º Año">5.º Año Media Técnica</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div id="guides-list-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <!-- Renderizado dinámico -->
+      </div>
+    </div>
+
+    <!-- *******************************************************************
+         VISTA 3: PLANES DE EVALUACIÓN
+    ******************************************************************* -->
+    <div id="view-planes" class="view-section hidden fade-in">
+      <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200/80 mb-6">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-accent-orange">Organización Académica</span>
+            <h2 class="text-2xl font-extrabold text-navy-dark">Planes de Evaluación • Lapso I</h2>
+            <p class="text-sm text-slate-600 mt-1">
+              Cronograma unificado de actividades, ponderaciones y estrategias evaluativas para evitar retrasos o confusiones.
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="filterPlans('Todas')" data-plan-filter="Todas" class="plan-filter-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-navy-dark text-white">Todas</button>
+            <button onclick="filterPlans('Telemática')" data-plan-filter="Telemática" class="plan-filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Telemática</button>
+            <button onclick="filterPlans('Asistente de Laboratorio Clínico')" data-plan-filter="Asistente de Laboratorio Clínico" class="plan-filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Laboratorio Clínico</button>
+            <button onclick="filterPlans('Media General')" data-plan-filter="Media General" class="plan-filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Media General</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabla Responsiva -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-navy-dark text-white text-xs uppercase tracking-wider">
+                <th class="py-3.5 px-4">Asignatura / Especialidad</th>
+                <th class="py-3.5 px-4">Contenido / Tema</th>
+                <th class="py-3.5 px-4">Estrategia</th>
+                <th class="py-3.5 px-4">Fecha</th>
+                <th class="py-3.5 px-4 text-center">Ponderación</th>
+                <th class="py-3.5 px-4 text-center">Estado</th>
+              </tr>
+            </thead>
+            <tbody id="plans-table-body" class="divide-y divide-slate-100 text-sm">
+              <!-- Renderizado dinámico -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- *******************************************************************
+         VISTA 4: LIBROS (BIBLIOTECA DIGITAL INSTITUCIONAL)
+    ******************************************************************* -->
+    <div id="view-libros" class="view-section hidden fade-in">
+      <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200/80 mb-6">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-navy-turq">Alternativa Digital a la Biblioteca Física</span>
+            <h2 class="text-2xl font-extrabold text-navy-dark">Catálogo de Libros y Manuales Técnicos</h2>
+            <p class="text-sm text-slate-600 mt-1">
+              Textos de referencia, manuales de redes, programación y bioanálisis disponibles para consulta gratuita.
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <select id="books-category-filter" onchange="renderBooksView()" class="bg-slate-50 border border-slate-200 text-slate-800 text-xs sm:text-sm font-semibold rounded-xl px-3.5 py-2 focus:outline-none focus:ring-2 focus:ring-navy-turq">
+              <option value="Todas">Todas las categorías</option>
+              <option value="Telemática">Telemática y Redes</option>
+              <option value="Asistente de Laboratorio Clínico">Laboratorio Clínico</option>
+              <option value="Ciencias Básicas">Matemática y Física</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div id="books-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <!-- Renderizado dinámico -->
+      </div>
+    </div>
+
+    <!-- *******************************************************************
+         VISTA 5: MATERIAL DE ESTUDIO (RECURSOS + GLOSARIO TÉCNICO)
+    ******************************************************************* -->
+    <div id="view-material" class="view-section hidden fade-in">
+      <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200/80 mb-6">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-navy-inst">Apoyo Didáctico Interactivo</span>
+            <h2 class="text-2xl font-extrabold text-navy-dark">Material de Estudio y Glosario Técnico</h2>
+            <p class="text-sm text-slate-600 mt-1">
+              Esquemas de apoyo, tutoriales prácticos y definiciones fundamentales de la especialidad.
+            </p>
+          </div>
+
+          <!-- Sub-pestañas -->
+          <div class="flex bg-slate-100 p-1 rounded-xl self-start">
+            <button id="subtab-recursos" onclick="switchMaterialSubtab('recursos')" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white text-navy-dark shadow-xs transition">
+              Recursos y Diagramas
+            </button>
+            <button id="subtab-glosario" onclick="switchMaterialSubtab('glosario')" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-navy-dark transition">
+              Glosario Técnico (20)
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Subvista A: Recursos y Diagramas -->
+      <div id="material-recursos-panel" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <!-- Renderizado dinámico -->
+      </div>
+
+      <!-- Subvista B: Glosario Técnico Interactivo -->
+      <div id="material-glosario-panel" class="hidden">
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 mb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <p class="text-xs sm:text-sm text-slate-600">
+            Glosario fundamentado en las bases conceptuales del proyecto <strong>Aula Sin Límites</strong>.
+          </p>
+          <input
+            id="glossary-search"
+            type="text"
+            placeholder="Filtrar término técnico (ej. Telemática, Nube, SQL)..."
+            oninput="renderGlossary(this.value)"
+            class="w-full sm:w-80 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-navy-turq"
+          />
+        </div>
+        <div id="glossary-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Renderizado dinámico -->
+        </div>
+      </div>
+    </div>
+
+    <!-- *******************************************************************
+         VISTA 6: FOROS (PARTICIPACIÓN PROTAGÓNICA Y COLABORATIVA)
+    ******************************************************************* -->
+    <div id="view-foros" class="view-section hidden fade-in">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Formulario para crear nueva consulta -->
+        <div class="lg:col-span-4">
+          <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 sticky top-28">
+            <span class="text-xs font-bold uppercase text-accent-orange">Participación Estudiantil</span>
+            <h2 class="text-lg font-extrabold text-navy-dark mt-0.5">Publicar Nueva Consulta</h2>
+            <p class="text-xs text-slate-500 mt-1 mb-4">
+              Comparte dudas académicas o aportes con tus compañeros y profesores de Media Técnica.
+            </p>
+            <form onsubmit="handleNewForumPost(event)" class="space-y-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Tu Nombre y Año</label>
+                <input id="forum-author" type="text" required placeholder="Ej. Marianny Biaggi - 5.º Telemática" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-navy-turq"/>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Materia / Especialidad</label>
+                <select id="forum-subject" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-navy-turq">
+                  <option value="Redes y Telemática">Redes y Telemática</option>
+                  <option value="Desarrollo Web y Bases de Datos">Desarrollo Web y Bases de Datos</option>
+                  <option value="Análisis Clínico y Bioseguridad">Análisis Clínico y Bioseguridad</option>
+                  <option value="Matemáticas y Física Aplicada">Matemáticas y Física Aplicada</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Título de la duda o tema</label>
+                <input id="forum-title" type="text" required placeholder="Ej. Duda sobre norma de ponchado T568B" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-navy-turq"/>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Detalle de la consulta</label>
+                <textarea id="forum-body" rows="3" required placeholder="Explica brevemente tu pregunta o aporte..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-navy-turq"></textarea>
+              </div>
+              <button type="submit" class="w-full bg-accent-orange hover:bg-accent-orangeHover text-white font-bold text-xs sm:text-sm py-2.5 rounded-xl shadow-sm transition">
+                Publicar en el Foro
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Hilos del Foro -->
+        <div class="lg:col-span-8 space-y-4">
+          <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 flex items-center justify-between">
+            <div>
+              <h2 class="text-xl font-extrabold text-navy-dark">Foro Académico Colaborativo</h2>
+              <p class="text-xs text-slate-500">Intercambio de saberes entre estudiantes y docentes</p>
+            </div>
+            <span id="forum-count-badge" class="px-3 py-1 rounded-full bg-sky-100 text-navy-inst text-xs font-bold">
+              3 debates activos
+            </span>
+          </div>
+          <div id="forum-threads-container" class="space-y-4">
+            <!-- Renderizado dinámico -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- *******************************************************************
+         VISTA 7: ANUNCIOS (TABLÓN INSTITUCIONAL COMPLETO)
+    ******************************************************************* -->
+    <div id="view-anuncios" class="view-section hidden fade-in">
+      <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200/80 mb-6">
+        <span class="text-xs font-bold uppercase tracking-wider text-accent-orange">Cartelera Informativa Oficial</span>
+        <h2 class="text-2xl font-extrabold text-navy-dark">Anuncios y Comunicados • U.E.P. “Nuestra Señora de la Consolación”</h2>
+        <p class="text-sm text-slate-600 mt-1">
+          Información verificada de Coordinación de Media Técnica, horarios de laboratorios y actividades escolares en Maracay.
+        </p>
+      </div>
+
+      <div id="announcements-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <!-- Renderizado dinámico -->
+      </div>
+    </div>
+
+  </main>
+
+  <!-- =====================================================================
+       MODAL INTERACTIVO DE LECTURA DE GUÍA / FICHA BIBLIOGRÁFICA
+  ===================================================================== -->
+  <div id="reader-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[88vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden fade-in">
+      <!-- Cabecera Modal -->
+      <div class="bg-navy-dark text-white px-6 py-4 flex items-start justify-between gap-4">
+        <div>
+          <span id="modal-badge" class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-accent-orange text-white mb-1">
+            Guía Didáctica
+          </span>
+          <h3 id="modal-title" class="text-lg sm:text-xl font-extrabold leading-snug">Título del Recurso</h3>
+          <p id="modal-subtitle" class="text-xs text-sky-200 mt-0.5">Especialidad • Docente</p>
+        </div>
+        <button onclick="closeReaderModal()" class="text-white/80 hover:text-white bg-white/10 hover:bg-white/20 rounded-xl p-2 transition" aria-label="Cerrar">
+          ✕
+        </button>
+      </div>
+
+      <!-- Contenido Scrollable -->
+      <div id="modal-content" class="p-6 overflow-y-auto space-y-4 text-sm text-slate-700 leading-relaxed">
+        <!-- Contenido dinámico -->
+      </div>
+
+      <!-- Pie Modal -->
+      <div class="bg-slate-50 px-6 py-3.5 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+        <span class="text-xs text-slate-500">Formato digital optimizado • Cero impresiones</span>
+        <div class="flex items-center gap-2">
+          <button onclick="simulateDownload()" class="bg-navy-turq hover:bg-navy-inst text-white font-bold text-xs px-4 py-2 rounded-xl shadow-xs transition">
+            Guardar Copia Offline
+          </button>
+          <button onclick="closeReaderModal()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs px-4 py-2 rounded-xl transition">
+            Cerrar
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       PIE DE PÁGINA INSTITUCIONAL
+  ===================================================================== -->
+  <footer class="bg-navy-dark text-white mt-12 border-t border-navy-inst">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 pb-6 border-b border-white/10">
+        <div>
+          <h4 class="text-base font-extrabold tracking-tight">
+            Aula <span class="text-sky-300">sin límites</span>
+          </h4>
+          <p class="text-xs text-slate-300 mt-2 leading-relaxed">
+            Entorno Virtual de Aprendizaje desarrollado bajo estándares abiertos y software libre como herramienta tecnológica centralizada para los estudiantes de Educación Media Técnica.
+          </p>
+        </div>
+        <div>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-sky-300">Institución Educativa</h4>
+          <p class="text-xs text-slate-200 mt-2 font-semibold">
+            U.E.P. “Nuestra Señora de la Consolación”
+          </p>
+          <p class="text-xs text-slate-300 mt-1">
+            Calle Ribas Oeste, N.º 43, Casco Central, Maracay, Estado Aragua.
+          </p>
+          <p class="text-xs text-slate-400 mt-1">
+            Especialidades: Telemática • Asistente de Laboratorio Clínico
+          </p>
+        </div>
+        <div>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-sky-300">Proyecto Socio Productivo</h4>
+          <p class="text-xs text-slate-300 mt-2 leading-relaxed">
+            Desarrollado por estudiantes de <strong>5.º Año de Telemática</strong> (Biaggi, Mora, Díaz, Solano, Ohep) • Tutor: Prof. Nahem Blanco.
+          </p>
+        </div>
+      </div>
+      <div class="pt-4 flex flex-col sm:flex-row items-center justify-between text-[11px] text-slate-400 gap-2">
+        <p>© 2026 Aula Sin Límites • Todos los derechos reservados para fines educativos institucionales.</p>
+        <p>“Tu puente al conocimiento sin barreras”</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =====================================================================
+       LÓGICA DE DATOS E INTERACTIVIDAD EN JAVASCRIPT
+  ===================================================================== -->
+  <script type="module" src="main.js"></script>
+</body>
+</html>
