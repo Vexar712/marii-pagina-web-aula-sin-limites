@@ -1,0 +1,249 @@
+    /* Estilos suaves y utilidades adicionales */
+    body {
+      background-color: #f4f7fa;
+      color: #1e293b;
+      font-family: 'Inter', sans-serif;
+    }
+    .nav-scroll::-webkit-scrollbar {
+      height: 4px;
+    }
+    .nav-scroll::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.3);
+      border-radius: 9999px;
+    }
+    .fade-in {
+      animation: fadeIn 0.25s ease-out;
+    }
+    .forum-thread-enter {
+      animation: forumThreadEnter 420ms ease-out both;
+    }
+    .forum-reply-enter {
+      animation: forumReplyEnter 320ms ease-out both;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes forumThreadEnter {
+      from { opacity: 0; transform: translateY(12px) scale(0.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes forumReplyEnter {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .theme-icon {
+      width: 1.125rem;
+      height: 1.125rem;
+    }
+    .theme-icon-sun {
+      display: none;
+    }
+    .auth-menu {
+      position: fixed;
+      top: 5rem;
+      left: max(1rem, calc((100vw - 80rem) / 2));
+      z-index: 60;
+      width: min(24rem, calc(100vw - 2rem));
+      max-height: calc(100vh - 6rem);
+      overflow-y: auto;
+      transform-origin: top left;
+    }
+    .auth-menu-open {
+      animation: authMenuDrop 240ms ease-out both;
+    }
+    .auth-menu-closing {
+      animation: authMenuLift 200ms ease-in both;
+      pointer-events: none;
+    }
+    .auth-trigger {
+      margin-left: -1rem;
+    }
+    #auth-trigger-label {
+      display: none;
+    }
+    .auth-trigger-profile #auth-trigger-label {
+      display: inline;
+    }
+    .auth-trigger-profile {
+      width: 2.5rem;
+      height: 2.5rem;
+      justify-content: center;
+      border-radius: 9999px;
+      padding: 0;
+      font-size: 1rem;
+    }
+    .auth-trigger-profile svg {
+      display: none;
+    }
+    .teacher-cat {
+      position: fixed;
+      top: 7rem;
+      left: calc(100vw - 5rem);
+      z-index: 70;
+      display: grid;
+      width: 3.5rem;
+      height: 3.5rem;
+      place-items: center;
+      padding: 0;
+      border: 1px solid rgba(148, 163, 184, 0.45);
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.9);
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.2);
+      font-size: 2rem;
+      line-height: 1;
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+    }
+    #teacher-cat.hidden {
+      display: none;
+    }
+    .teacher-cat:active {
+      cursor: grabbing;
+    }
+    body.teacher-party-mode {
+      background-image:
+        radial-gradient(ellipse at 12% 18%, rgba(251, 191, 36, 0.15), transparent 34%),
+        radial-gradient(ellipse at 82% 24%, rgba(59, 130, 246, 0.15), transparent 38%),
+        radial-gradient(ellipse at 72% 82%, rgba(236, 72, 153, 0.12), transparent 36%),
+        radial-gradient(ellipse at 18% 78%, rgba(16, 185, 129, 0.12), transparent 34%);
+      background-attachment: fixed;
+      background-position: 0% 40%;
+      background-size: 180% 180%;
+      animation: teacherLights 7s ease-in-out infinite alternate;
+    }
+    @keyframes authMenuDrop {
+      from { opacity: 0; transform: translateY(-10px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes authMenuLift {
+      from { opacity: 1; transform: translateY(0) scale(1); }
+      to { opacity: 0; transform: translateY(-12px) scale(0.98); }
+    }
+    @keyframes teacherLights {
+      from { background-position: 0% 40%; }
+      to { background-position: 100% 60%; }
+    }
+    html.dark-mode .theme-icon-moon {
+      display: none;
+    }
+    html.dark-mode .theme-icon-sun {
+      display: block;
+    }
+    html.theme-transition,
+    html.theme-transition * {
+      transition: background-color 280ms ease, color 280ms ease, border-color 280ms ease, fill 280ms ease, stroke 280ms ease;
+    }
+    html.dark-mode {
+      color-scheme: dark;
+    }
+    html.dark-mode body {
+      background-color: #0b1220;
+      color: #e2e8f0;
+    }
+    html.dark-mode .hero-panel {
+      background-image: linear-gradient(135deg, #16283d, #19334b, #1d3b53);
+      border-color: #35516b;
+    }
+    html.dark-mode .hero-panel [class~="bg-white/80"] {
+      background-color: #25405a;
+    }
+    html.dark-mode .hero-panel [class~="bg-white/90"] {
+      background-color: #23354a;
+    }
+    html.dark-mode .bg-white {
+      background-color: #172235;
+    }
+    html.dark-mode [class~="bg-slate-50"] {
+      background-color: #111b2c;
+    }
+    html.dark-mode [class~="bg-slate-100"] {
+      background-color: #202c40;
+    }
+    html.dark-mode [class~="bg-slate-200"] {
+      background-color: #334155;
+    }
+    html.dark-mode [class~="bg-sky-50"] {
+      background-color: #10283f;
+    }
+    html.dark-mode [class~="bg-sky-100"] {
+      background-color: #17364f;
+    }
+    html.dark-mode [class~="bg-emerald-50"] {
+      background-color: #12352f;
+    }
+    html.dark-mode [class~="bg-emerald-100"] {
+      background-color: #164238;
+    }
+    html.dark-mode [class~="bg-orange-100"] {
+      background-color: #49301f;
+    }
+    html.dark-mode [class~="bg-amber-100"] {
+      background-color: #493a1c;
+    }
+    html.dark-mode [class~="text-slate-800"],
+    html.dark-mode [class~="text-slate-700"] {
+      color: #e2e8f0;
+    }
+    html.dark-mode [class~="text-slate-600"] {
+      color: #cbd5e1;
+    }
+    html.dark-mode [class~="text-slate-500"],
+    html.dark-mode [class~="text-slate-400"] {
+      color: #9aa9bd;
+    }
+    html.dark-mode [class~="text-navy-dark"] {
+      color: #d7eaff;
+    }
+    html.dark-mode [class~="text-navy-inst"] {
+      color: #9bd5ff;
+    }
+    html.dark-mode [class~="text-navy-turq"] {
+      color: #6dd9e8;
+    }
+    html.dark-mode [class~="border-slate-100"],
+    html.dark-mode [class~="border-slate-200"],
+    html.dark-mode [class~="border-slate-300"],
+    html.dark-mode [class~="border-slate-200/70"],
+    html.dark-mode [class~="border-slate-200/80"] {
+      border-color: #334155;
+    }
+    html.dark-mode input,
+    html.dark-mode select,
+    html.dark-mode textarea {
+      color-scheme: dark;
+    }
+    html.dark-mode .theme-toggle {
+      background-color: #202c40;
+      border-color: #475569;
+      color: #e2e8f0;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html.theme-transition,
+      html.theme-transition * {
+        transition: none !important;
+      }
+      .auth-menu-open {
+        animation: none;
+      }
+      .auth-menu-closing {
+        animation: none;
+      }
+      .forum-thread-enter {
+        animation: none;
+      }
+      .forum-reply-enter {
+        animation: none;
+      }
+      body.teacher-party-mode {
+        animation: none;
+      }
+    }
+    @media (min-width: 1440px) {
+      .auth-trigger {
+        margin-left: -2.5rem;
+      }
+    }
+  
